@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>交換禮物抽籤查詢</title>
+
+<style>
+
+:root{
+    --bg:#f3efe8;
+    --card:#ffffff;
+    --primary:#8b6b4a;
+    --primary-hover:#75573b;
+    --text:#2f2f2f;
+    --border:#ddd;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:var(--bg);
+
+    font-family:
+        "Microsoft JhengHei",
+        "Noto Sans TC",
+        sans-serif;
+
+    padding:20px;
+}
+
+.card{
+    width:100%;
+    max-width:550px;
+
+    background:white;
+
+    border-radius:24px;
+
+    padding:40px;
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,.08);
+
+    text-align:center;
+}
+
+h1{
+    margin-top:0;
+    margin-bottom:10px;
+    color:#333;
+}
+
+.subtitle{
+    color:#777;
+    margin-bottom:30px;
+}
+
+input{
+    width:100%;
+
+    padding:14px;
+
+    border:1px solid var(--border);
+    border-radius:12px;
+
+    font-size:16px;
+}
+
+input:focus{
+    outline:none;
+    border-color:var(--primary);
+}
+
+button{
+    width:100%;
+
+    margin-top:12px;
+
+    border:none;
+    border-radius:12px;
+
+    padding:14px;
+
+    cursor:pointer;
+
+    font-size:16px;
+    font-weight:600;
+}
+
+.primary{
+    background:var(--primary);
+    color:white;
+}
+
+.primary:hover{
+    background:var(--primary-hover);
+}
+
+.secondary{
+    background:#ececec;
+}
+
+.secondary:hover{
+    background:#dddddd;
+}
+
+.result-box{
+    margin-top:30px;
+    padding-top:20px;
+
+    border-top:1px solid #eee;
+
+    min-height:120px;
+}
+
+.target{
+    font-size:32px;
+    font-weight:700;
+    color:var(--primary);
+    margin-top:8px;
+}
+
+.song-card{
+    margin-top:25px;
+
+    background:#f7f4ef;
+
+    padding:20px;
+
+    border-radius:14px;
+
+    text-align:left;
+}
+
+.song-title{
+    font-size:22px;
+    font-weight:700;
+    margin-top:8px;
+}
+
+.youtube-btn{
+
+    display:inline-block;
+
+    margin-top:15px;
+
+    padding:10px 16px;
+
+    background:#c4302b;
+
+    color:white;
+
+    text-decoration:none;
+
+    border-radius:8px;
+}
+
+.tip{
+    margin-top:18px;
+    color:#666;
+    line-height:1.8;
+}
+
+.footer{
+    margin-top:25px;
+    color:#999;
+    font-size:13px;
+}
+
+.error{
+    color:#c0392b;
+}
+
+.success{
+    color:#2e7d32;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+    <h1>🎁 交換禮物抽籤</h1>
+
+    <div class="subtitle">
+        請輸入您的姓名
+    </div>
+
+    <input
+        id="playerName"
+        placeholder="請輸入姓名">
+
+    <button
+        class="primary"
+        onclick="queryResult()">
+        查看結果
+    </button>
+
+    <button
+        class="secondary"
+        onclick="resetForm()">
+        重新查詢
+    </button>
+
+    <div
+        id="result"
+        class="result-box">
+
+        等待查詢...
+
+    </div>
+
+    <button
+        class="secondary"
+        style="margin-top:25px;"
+        onclick="clearHistory()">
+
+        管理員重置查詢紀錄
+
+    </button>
+
+    <div class="footer">
+        請勿向其他人透露抽籤結果 🤫
+    </div>
+
+</div>
+
+<script>
+
+/* =====================
+   在這裡修改名單
+   ===================== */
+
+const lotteryData = {
+
+    "程錦花": {
+        target: "李祐憲",
+        song: "陶喆 - 飛機場的十點半"
+    },
+
+    "程彩蓮": {
+        target: "李曼甄",
+        song: "強辯樂團 - 水晶球"
+    },
+
+    "洪德松": {
+        target: "李英準",
+        song: "黃妃 - 追追追"
+    },
+
+    "劉盈吟": {
+        target: "程錦花",
+        song: "周杰倫 - 爺爺泡的茶"
+    },
+
+    "葉志良": {
+        target: "林峯吉",
+        song: "Linkin Park - What I've Done（過去的我）"
+    },
+
+    "葉睿芙": {
+        target: "吳書璿",
+        song: "鳳飛飛 - 茉莉花"
+    },
+
+    "葉夏寧": {
+        target: "張茹晴",
+        song: "John Michael Howell, JVKE, & ZVC - The Book"
+    },
+
+    "劉芳純": {
+        target: "劉亦真",
+        song: "魏如宣 - 晚安晚安"
+    },
+
+    "張茹晴": {
+        target: "洪以昕",
+        song: "LBI利比 - 小城夏天"
+    },
+
+    "劉馥瑜": {
+        target: "洪德松",
+        song: "周華健 - 花心"
+    },
+
+    "劉亦真": {
+        target: "葉夏寧",
+        song: "IDID - FLY!"
+    },
+
+    "林峯吉": {
+        target: "劉芳純",
+        song: "錦繡二重唱 - Hello五彩氣球"
+    },
+
+    "林柏宏": {
+        target: "劉盈吟",
+        song: "五月天 - 借問眾神明"
+    },
+
+    "劉亦茹": {
+        target: "葉志良",
+        song: "魏如萱 - 晚安晚安"
+    },
+
+    "李祐憲": {
+        target: "葉睿芙",
+        song: "ITZY - Imaginary Friend"
+    },
+
+    "李曼甄": {
+        target: "林柏宏",
+        song: "Hello Carbot衝鋒戰士 中文主題曲"
+    },
+
+    "洪以昕": {
+        target: "劉馥瑜",
+        song: "seventeen,DJ Khaled :LOVE,MONEY,FAME"
+    },
+
+    "李英準": {
+        target: "劉亦茹",
+        song: "葛仲珊 - 自拍"
+    },
+
+    "洪羽筑": {
+        target: "程彩蓮",
+        song: "The Carpenters - Close To You"
+    },
+
+    "吳書璿": {
+        target: "洪羽筑",
+        song: "寶可夢散步之歌"
+    }
+
+
+};
+
+/* =====================
+   已查詢紀錄
+   ===================== */
+
+let queriedNames =
+JSON.parse(
+    localStorage.getItem("queriedNames")
+) || [];
+
+/* =====================
+   查詢功能
+   ===================== */
+
+function queryResult(){
+
+    const name =
+    document.getElementById("playerName")
+    .value.trim();
+
+    const result =
+    document.getElementById("result");
+
+    if(name === ""){
+
+        result.innerHTML =
+        '<div class="error">請先輸入姓名</div>';
+
+        return;
+    }
+
+    if(!lotteryData[name]){
+
+        result.innerHTML =
+        '<div class="error">查無此姓名</div>';
+
+        return;
+    }
+
+    if(queriedNames.includes(name)){
+
+        result.innerHTML =
+        '<div class="error">此姓名已查詢過</div>';
+
+        return;
+    }
+
+    result.innerHTML =
+    '<div>🎲 抽籤中...</div>';
+
+    setTimeout(() => {
+
+        queriedNames.push(name);
+
+        localStorage.setItem(
+            "queriedNames",
+            JSON.stringify(
+                queriedNames
+            )
+        );
+
+        const info =
+        lotteryData[name];
+
+        const youtubeUrl =
+        `https://www.youtube.com/results?search_query=${encodeURIComponent(info.song)}`;
+
+        result.innerHTML = `
+
+            <div>
+                你的交換禮物對象
+            </div>
+
+            <div class="target">
+                ${info.target}
+            </div>
+
+            <div class="song-card">
+
+                <div style="color:#888;">
+                    對方提供的歌曲
+                </div>
+
+                <div class="song-title">
+                    🎵 ${info.song}
+                </div>
+
+                <a
+                    class="youtube-btn"
+                    href="${youtubeUrl}"
+                    target="_blank">
+
+                    ▶ 搜尋歌曲
+
+                </a>
+
+                <div class="tip">
+                    請透過這首歌聯想對方的喜好、
+                    個性或想表達的感覺，
+                    並挑選適合的交換禮物。
+                </div>
+
+            </div>
+
+        `;
+
+    }, 2000);
+
+}
+
+/* =====================
+   重新查詢
+   ===================== */
+
+function resetForm(){
+
+    document.getElementById("playerName")
+    .value="";
+
+    document.getElementById("result")
+    .innerHTML="等待查詢...";
+
+}
+
+/* =====================
+   管理員清除紀錄
+   ===================== */
+
+function clearHistory(){
+
+    const password =
+    prompt("請輸入管理員密碼");
+
+    if(password !== "admin123"){
+
+        alert("密碼錯誤");
+
+        return;
+    }
+
+    localStorage.removeItem(
+        "queriedNames"
+    );
+
+    queriedNames = [];
+
+    alert("查詢紀錄已清除");
+
+}
+
+</script>
+
+</body>
+</html>
